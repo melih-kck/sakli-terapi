@@ -1,76 +1,52 @@
 # Saklı Terapi
 
+**English** · [Türkçe](README.tr.md) · [Open the demo](https://sakli-terapi.vercel.app/)
+
 [![CI](https://github.com/melih-kck/sakli-terapi/actions/workflows/ci.yml/badge.svg)](https://github.com/melih-kck/sakli-terapi/actions/workflows/ci.yml)
 
-Saklı Terapi, çevrim içi psikolojik destek deneyiminde mahremiyet kontrolünü ürün tasarımı ve yazılım mimarisiyle ele alan etkileşimli bir teknoloji prototipidir. Uygulama; danışan, uzman ve yönetici yolculuklarını tek bir güvenli demo ortamında gösterir.
-
-**Canlı demo:** [sakli-terapi.vercel.app](https://sakli-terapi.vercel.app/)
+Saklı Terapi explores how people can control what they share during an online counseling session. The prototype lets you switch between client, practitioner and administrator roles to see how each decision changes what others can see.
 
 > [!IMPORTANT]
-> Bu sürüm bir sağlık hizmeti değildir. Gerçek kullanıcı, randevu, ödeme veya klinik kayıt kabul etmez; yalnızca kurgusal veriler kullanır.
+> This is a technology demo with fictional data. It provides no clinical services and accepts no real registrations, appointments, payments or medical records.
 
-## Ürüne Bakış
+![Saklı Terapi home page](docs/screenshots/landing-overview.jpg)
 
-![Saklı Terapi ana sayfa ve etkileşimli teknoloji prototipi](docs/screenshots/landing-overview.jpg)
+| Video privacy controls | Administrator review |
+| --- | --- |
+| ![Session screen with adjustable blur](docs/screenshots/privacy-demo.jpg) | ![Review of a fictional credential](docs/screenshots/admin-review.jpg) |
 
-| Gizlilik kontrollü görüşme | Yönetici belge inceleme |
-|---|---|
-| ![Blur seviyesini gösteren etkileşimli görüşme demosu](docs/screenshots/privacy-demo.jpg) | ![Kurgusal mesleki belge inceleme ekranı](docs/screenshots/admin-review.jpg) |
+## Five-minute walkthrough
 
-## Beş Dakikalık Değerlendirme Rotası
+1. Read the privacy options and demo limitations on the home page.
+2. Select **Demoyu Aç** in the Turkish interface. As a client, choose a pseudonym, filter the practitioner directory and book a fictional appointment.
+3. Open the session room. Try text, audio and blurred video. Change the blur level, grant permission to show an unblurred image, then revoke it.
+4. Switch to the practitioner view. Check the calendar, the client's pseudonym, session controls and reviews.
+5. As an administrator, inspect a fictional credential and follow the review decision into the audit log.
 
-1. Ana sayfada ürün hipotezini, demo sınırını ve mahremiyet yaklaşımını inceleyin.
-2. `Demoyu Aç` üzerinden danışan rolüne girip uzman keşfi ve kurgusal randevu akışını deneyin.
-3. Seans odasında blur seviyesini değiştirin; blursuz görüntü için gereken açık onayı doğrulayın.
-4. Uzman rolünde takvim, rumuzla temsil edilen danışan ve seans yönetimini inceleyin.
-5. Yönetici rolünde kurgusal belgeyi görüntüleyin, karar akışını ve denetim kaydını izleyin.
+[Detailed walkthrough in Turkish](docs/portfolio-demo-guide.md)
 
-Detaylı anlatım için [demo inceleme rehberine](docs/portfolio-demo-guide.md) bakın.
-
-## Ürün Deneyimi
-
-- Rumuz temelli danışan profili ve kontrollü gizlilik tercihleri
-- Kurgusal uzman kataloğu, filtreleme ve randevu oluşturma akışı
-- Metin, ses ve bulanık görüntülü görüşme prototipi
-- Blursuz görüntü için açık ve geri alınabilir kullanıcı onayı
-- Uzman takvimi, seans yönetimi ve değerlendirme görünümü
-- Mesleki belge inceleme, yönetici MFA ve denetim kaydı
-- Gerçek kişisel veri gerektirmeyen danışan, uzman ve yönetici demo rolleri
-
-## Teknik Mimari
+## Architecture
 
 ```mermaid
 flowchart LR
-    UI["React 19 + Vite 8"] --> MODE{"Çalışma modu"}
-    MODE -->|Demo| LOCAL["Kurgusal tarayıcı durumu"]
-    MODE -.->|Canlı özellik kapıları| SB["Supabase"]
+    UI["React 19 + Vite 8"] --> MODE{"App mode"}
+    MODE -->|Demo| LOCAL["Fictional data in browser state"]
+    MODE -.->|Live feature flags| SB["Supabase"]
     SB --> AUTH["Auth + MFA"]
-    SB --> DB["PostgreSQL + RLS"]
-    SB --> STORAGE["Özel belge deposu"]
-    UI --> RTC["PeerJS / WebRTC prototipi"]
-    UI -.-> MON["Sentry gözlemlenebilirlik"]
+    SB --> DB["PostgreSQL + row-level security"]
+    SB --> STORAGE["Private document storage"]
+    UI --> RTC["PeerJS / WebRTC prototype"]
+    UI -.-> MON["Sentry monitoring"]
     CI["GitHub Actions"] --> DEPLOY["Vercel"]
 ```
 
-- **İstemci:** React, React Router ve Vite
-- **Veri ve kimlik:** Supabase Auth, PostgreSQL, RLS ve Storage
-- **Gerçek zamanlı iletişim:** PeerJS/WebRTC
-- **Kalite:** Vitest, React Testing Library, Playwright, axe-core, ESLint ve npm audit
-- **Operasyon:** GitHub Actions, Vercel ve Sentry
+React Router separates public pages from role-specific views. Demo mode keeps fictional user data out of Supabase and Sentry. The live integration separates public practitioner profiles from identity records and private documents. Administrative operations use MFA and audit logging.
 
-## Güvenlik Yaklaşımı
+Keep `SUPABASE_SERVICE_ROLE_KEY` on a trusted server. Never put it in a `VITE_` variable. See the [security model](docs/security-model.md).
 
-- Demo modu Supabase veya Sentry'ye demo kullanıcı verisi göndermez.
-- Gerçek kayıt, profesyonel başvuru, canlı randevu, canlı seans ve ödeme ayrı özellik kapılarıyla varsayılan olarak kapalıdır.
-- Herkese açık uzman görünümü özel kimlik ve belge alanlarından ayrılmıştır.
-- Yönetici işlemleri MFA ve denetim kaydıyla sınırlandırılmıştır.
-- `SUPABASE_SERVICE_ROLE_KEY` yalnızca güvenilir sunucu ortamında kullanılabilir; hiçbir `VITE_` değişkenine konulamaz.
+## Run locally
 
-Ayrıntılı model için [güvenlik belgesine](docs/security-model.md) bakın.
-
-## Yerel Geliştirme
-
-Önerilen ortam: Node.js `24.15.0` veya üzeri bir `24.x` sürümü (CI da Node 24 kullanır). Desteklenen aralıklar: `22.22.2+` (22.x), `24.15.0+` (24.x) veya `26.0.0+`.
+Use Node.js 24.15.0 or later in the 24.x series to match CI. The project also supports 22.x from 22.22.2 and Node.js 26.0.0 or later.
 
 ```bash
 git clone https://github.com/melih-kck/sakli-terapi.git
@@ -79,9 +55,7 @@ npm ci
 npm run dev
 ```
 
-Demo sürümü Supabase anahtarı olmadan çalışır. İsteğe bağlı yapılandırma için `.env.example` dosyasını `.env.local` olarak kopyalayın.
-
-Varsayılan güvenli özellik kapıları:
+The demo runs without Supabase keys. For optional configuration, copy `.env.example` to `.env.local`. The default settings keep live features off.
 
 ```env
 VITE_APP_MODE=demo
@@ -92,68 +66,57 @@ VITE_ENABLE_LIVE_SESSIONS=false
 VITE_ENABLE_PAYMENTS=false
 ```
 
-## Kalite Kontrolleri
+## Testing and delivery
 
 ```bash
 npm audit --audit-level=low
 npm audit signatures
 npm run lint
+npm run check:dead-code
 npm test
 npm run build
+npm run check:performance
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-| Katman | Otomatik kapsam |
-|---|---|
-| Birim ve bileşen | 95 Vitest testi |
-| Kritik ürün yolculukları | 7 senaryo × 5 tarayıcı/cihaz profili |
-| Sayfa sağlığı | 15 açık ve rol tabanlı rota × masaüstü/mobil Chromium |
-| Tarayıcılar | Chromium, Firefox ve WebKit |
-| Mobil | Pixel 7 Chromium ve iPhone 15 WebKit |
-| Erişilebilirlik | 15 açık ve rol tabanlı ekran × masaüstü/mobil WCAG A ve AA taraması |
-| Klavye ve ekran okuyucu | 9 klavye ve ARIA sözleşmesi × 5 tarayıcı/cihaz profili |
-| Performans | 150 KiB başlangıç aktarım bütçesi |
-| Güvenlik ve teslim | ESLint, tam bağımlılık denetimi, paket imza doğrulaması ve Vite production build |
+| Check | Scope |
+| --- | --- |
+| Vitest and React Testing Library | 95 unit and component tests |
+| Playwright | 7 journeys across 5 profiles, including language persistence, consent, all three roles and document review |
+| Browser coverage | Chromium, Firefox, WebKit, Pixel 7 Chromium and iPhone 15 WebKit |
+| Page health | 15 public and role-specific routes in desktop and mobile Chromium |
+| Accessibility | axe-core WCAG A and AA checks on 15 screens at two viewport sizes, plus 9 keyboard and ARIA checks across 5 profiles |
+| Performance | 150 KiB initial transfer budget |
 
-Uçtan uca paket; ana sayfa, kalıcı dil tercihi, blur onayı, üç demo rolü, belge görüntüleme ve seans odası akışını doğrular. Erişilebilirlik kontrolleri axe-core ile otomatikleştirilmiştir; otomatik tarama manuel klavye ve yardımcı teknoloji değerlendirmesinin yerini tutmaz.
+Automated checks cover only part of accessibility. Review keyboard and assistive technology behavior manually as well. Run `npm run screenshots:portfolio` with the development server running to refresh the screenshots.
 
-Tüm kontroller `main` dalına gönderilen her değişiklikte GitHub Actions tarafından yeniden çalıştırılır. Derleme sonrasında başlangıç performans bütçesini doğrulamak için `npm run check:performance`, belge görsellerini güncel yerel demo üzerinden yeniden üretmek için geliştirme sunucusu açıkken `npm run screenshots:portfolio` komutunu kullanın.
+GitHub Actions runs the checks on pushes to `main`. Dependabot groups React, React DOM and their types separately. The project retains React 19.2.x because the 19.3 upgrade exceeded the initial transfer budget. Security updates remain enabled.
 
-React, React DOM ve ilgili type paketleri Dependabot tarafından ayrı bir grupta güncellenir ve genel npm grubundan açıkça dışlanır. React 19.3 geçişi başlangıç aktarım bütçesini aştığı için 19.2.x korunur; güvenlik güncellemeleri kapatılmadan yeni sürümler aynı kalite kontrolleriyle ayrıca değerlendirilir.
-
-## Proje Yapısı
+## Project layout
 
 ```text
-api/             Güvenilir sunucu uçları
-docs/            Güvenlik, operasyon ve teslim belgeleri
-public/          Statik demo varlıkları
-src/components/  Paylaşılan arayüz bileşenleri
-src/context/     Kimlik, profil, seans ve bildirim durumu
-src/lib/         Supabase erişimi, güvenlik yardımcıları ve SQL migration'ları
-src/pages/       Ziyaretçi, danışan, uzman ve yönetici ekranları
-e2e/             Çapraz tarayıcı ve erişilebilirlik kabul testleri
-scripts/         Tekrarlanabilir demo görseli üretimi
+api/             Trusted server endpoints
+docs/            Security, operations and release guides
+public/          Static demo assets
+src/components/  Shared interface components
+src/context/     Authentication, profiles, sessions and notifications
+src/lib/         Supabase access, security helpers and SQL migrations
+src/pages/       Public pages and role-specific screens
+e2e/             Cross-browser and accessibility tests
+scripts/         Reproducible demo screenshots
 ```
 
-## Belgeler
+## Deployment limits
 
-- [Demo inceleme rehberi](docs/portfolio-demo-guide.md)
-- [Güvenlik modeli](docs/security-model.md)
-- [Teslim hazırlığı](docs/release-readiness.md)
-- [Operasyon runbook'u](docs/operations-runbook.md)
-- [Yedekleme ve geri dönüş](docs/backup-recovery.md)
-- [Gerçek cihaz kabul testi](docs/real-device-acceptance.md)
+Setting `VITE_APP_MODE=live` alone does not make the prototype ready for real clients. A pilot requires legal review, clinical governance, retention and deletion policies, ownership of credential checks, incident response procedures, a verified communications domain and a closed pilot plan.
 
-## Üretim Sınırı
+Payment endpoints return `503 payments_disabled`. The interface collects no financial data.
 
-`VITE_APP_MODE=live` tek başına gerçek hizmete geçiş anlamına gelmez. Gerçek kullanıcı kabulünden önce hukuki inceleme, klinik yönetişim, veri saklama ve silme kararları, profesyonel doğrulama sorumluluğu, olay yönetimi, doğrulanmış iletişim alanı ve kapalı pilot planı tamamlanmalıdır.
+Supporting guides in Turkish cover [release readiness](docs/release-readiness.md), [operations](docs/operations-runbook.md), [backup and recovery](docs/backup-recovery.md) and [real-device testing](docs/real-device-acceptance.md).
 
-Ödeme bilinçli olarak ertelenmiştir. Ödeme uçları `503 payments_disabled` döndürür ve arayüz finansal veri toplamaz.
+## Security reports and license
 
-## Güvenlik Bildirimi
+[Report security issues privately](https://github.com/melih-kck/sakli-terapi/security/advisories/new). Avoid posting details in public issues.
 
-Bir güvenlik sorunu fark ederseniz herkese açık issue açmayın. [Özel güvenlik bildirimi](https://github.com/melih-kck/sakli-terapi/security/advisories/new) kullanın.
-
-## Lisans
-
-Kaynak kodu teknik ve akademik inceleme amacıyla herkese açıktır. Yeniden kullanım veya dağıtım izni verilmemiştir; ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+The source is available for technical and academic review. The [license](LICENSE) grants no permission to reuse or redistribute it.
